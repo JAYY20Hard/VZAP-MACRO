@@ -1,0 +1,28 @@
+name: Build VZP Macro
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          Expand-Archive -Force project.zip -DestinationPath app
+          cd app
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+          python make_icon.py
+          pyinstaller --noconfirm --clean --name "VZP Macro" --windowed --icon assets\vzp_macro.ico --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 main.py
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZP-Macro-Windows
+          path: |
+            app/installer/VZP Macro Setup.exe
+            app/dist/VZP Macro/
