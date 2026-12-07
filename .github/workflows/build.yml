@@ -12,7 +12,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          Expand-Archive -Force project.zip -DestinationPath app
+          Expand-Archive -Force .github/workflows/project.zip -DestinationPath app
           cd app
           pip install -r requirements-dev.txt
           python -m pytest -q
